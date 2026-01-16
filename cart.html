@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ShopZone – Cart</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+    body{background:#f4f6f8;padding:30px}
+
+    h1{
+      font-size:32px;
+      background:linear-gradient(45deg,#ff9900,#ffd814);
+      -webkit-background-clip:text;color:transparent;
+      margin-bottom:20px
+    }
+
+    .cart-container{
+      max-width:900px;margin:auto;background:white;
+      padding:25px;border-radius:12px
+    }
+
+    .cart-item{
+      display:grid;
+      grid-template-columns:120px 1fr 120px 80px;
+      align-items:center;
+      gap:20px;
+      margin-bottom:20px;
+      border-bottom:1px solid #ddd;
+      padding-bottom:15px
+    }
+
+    .cart-item img{
+      width:100px;height:80px;
+      object-fit:cover;border-radius:8px
+    }
+
+    .qty{
+      display:flex;align-items:center;gap:10px
+    }
+
+    .qty button{
+      padding:4px 10px;font-size:16px;cursor:pointer
+    }
+
+    .remove{
+      background:#e74c3c;color:white;
+      border:none;padding:6px 10px;cursor:pointer
+    }
+
+    .total{
+      text-align:right;font-size:20px;font-weight:bold;margin-top:20px
+    }
+
+    .back{
+      margin-top:20px;
+      padding:10px 15px;
+      font-size:16px;
+      cursor:pointer
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🛒 Your Cart</h1>
+
+  <div class="cart-container" id="cart"></div>
+  <div class="cart-container total">Total: ₹<span id="total">0</span></div>
+
+  <button class="back" onclick="location.href='index.html'">⬅ Back to Shop</button>
+
+<script>
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  const cartDiv = document.getElementById('cart');
+  const totalSpan = document.getElementById('total');
+
+  function renderCart(){
+    cartDiv.innerHTML='';
+    let total=0;
+
+    cart.forEach((item,i)=>{
+      total += item.price * item.qty;
+      cartDiv.innerHTML += `
+        <div class="cart-item">
+          <img src="${item.img}">
+          <div>
+            <h3>${item.name}</h3>
+            <p>₹${item.price}</p>
+          </div>
+          <div class="qty">
+            <button onclick="changeQty(${i},-1)">-</button>
+            ${item.qty}
+            <button onclick="changeQty(${i},1)">+</button>
+          </div>
+          <button class="remove" onclick="removeItem(${i})">Remove</button>
+        </div>
+      `;
+    });
+
+    totalSpan.innerText = total;
+    localStorage.setItem('cart',JSON.stringify(cart));
+  }
+
+  function changeQty(i,delta){
+    cart[i].qty += delta;
+    if(cart[i].qty<=0) cart.splice(i,1);
+    renderCart();
+  }
+
+  function removeItem(i){
+    cart.splice(i,1);
+    renderCart();
+  }
+
+  renderCart();
+</script>
+
+</body>
+</html>

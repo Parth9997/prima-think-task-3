@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopZone</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+    body{background:#f4f6f8;transition:background .3s,color .3s}
+    body.dark{background:#121212;color:#f5f5f5}
+
+    header{
+      background:#131921;color:white;padding:18px 30px;
+      display:flex;align-items:center;gap:25px
+    }
+
+    .logo{
+      font-size:36px;font-weight:900;letter-spacing:2px;
+      background:linear-gradient(45deg,#ff9900,#ffd814);
+      -webkit-background-clip:text;color:transparent
+    }
+
+    .search{flex:1;display:flex;justify-content:center}
+    .search input{
+      width:260px;padding:10px 14px;font-size:16px;border:none;outline:none;
+      transition:width .4s ease;border-radius:4px
+    }
+    .search input:focus{width:420px}
+
+    .cart-btn{
+      background:#ffd814;border:none;padding:10px 18px;font-size:16px;
+      cursor:pointer;border-radius:4px;font-weight:bold
+    }
+
+    .products{
+      padding:35px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:35px
+    }
+
+    .product{
+      background:white;border-radius:12px;padding:20px;cursor:pointer;
+      transition:transform .4s,box-shadow .4s,filter .3s;position:relative
+    }
+
+    .product:hover{transform:scale(1.06);box-shadow:0 20px 40px rgba(0,0,0,.25);z-index:2}
+    .product.dim{filter:blur(3px)}
+
+    .product img{width:100%;height:240px;object-fit:cover;border-radius:10px;margin-bottom:12px}
+    .price{color:#b12704;font-weight:bold;margin-top:6px}
+
+    .stock{
+      position:absolute;top:15px;right:15px;
+      background:#ff9900;color:#111;padding:6px 10px;border-radius:20px;
+      font-size:13px;display:none
+    }
+    .product:hover .stock{display:block}
+
+    .details{display:none;padding:40px;animation:fade .5s}
+    .details img{width:360px;border-radius:12px;margin-bottom:20px}
+
+    .details button{margin-top:12px;padding:10px 15px;font-size:16px;cursor:pointer}
+
+    .settings{margin-top:15px}
+    .settings select{padding:6px}
+
+    footer{
+      background:#131921;color:white;text-align:center;padding:20px;margin-top:40px
+    }
+
+    @keyframes fade{from{opacity:0}to{opacity:1}}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ShopZone</div>
+  <div class="search">
+    <input type="text" placeholder="Search products..." oninput="searchProducts(this.value)">
+  </div>
+  <button class="cart-btn" onclick="location.href='cart.html'">🛒 Cart</button>
+</header>
+
+<main>
+  <section id="productGrid" class="products"></section>
+  <section id="details" class="details"></section>
+</main>
+
+<footer>
+  <p>Contact: support@shopzone.com | +91 99999 88888</p>
+  <p>© 2026 ShopZone</p>
+</footer>
+
+<script>
+  const products=[
+    {id:1,name:'Wireless Headphones',price:2999,stock:Math.floor(Math.random()*9)+1,img:'https://picsum.photos/400/300?1'},
+    {id:2,name:'Smart Watch',price:4999,stock:Math.floor(Math.random()*9)+1,img:'https://picsum.photos/400/300?2'},
+    {id:3,name:'Bluetooth Speaker',price:1999,stock:Math.floor(Math.random()*9)+1,img:'https://picsum.photos/400/300?3'},
+    {id:4,name:'Gaming Mouse',price:1499,stock:Math.floor(Math.random()*9)+1,img:'https://picsum.photos/400/300?4'}
+  ];
+
+  let cart=JSON.parse(localStorage.getItem('cart'))||[];
+
+  function renderProducts(list){
+    const grid=document.getElementById('productGrid');
+    grid.innerHTML=list.map(p=>`
+      <div class="product" 
+        onmouseenter="dimOthers(${p.id})" 
+        onmouseleave="clearDim()" 
+        onclick="showDetails(${p.id})">
+        <img src="${p.img}">
+        <h3>${p.name}</h3>
+        <div class="price">₹${p.price}</div>
+        <div class="stock">Stock left: ${p.stock}</div>
+      </div>`).join('');
+  }
+
+  function dimOthers(id){
+    document.querySelectorAll('.product').forEach((el,i)=>{
+      if(products[i].id!==id) el.classList.add('dim');
+    })
+  }
+
+  function clearDim(){
+    document.querySelectorAll('.product').forEach(el=>el.classList.remove('dim'))
+  }
+
+  function showDetails(id){
+    const p=products.find(x=>x.id===id);
+    document.getElementById('productGrid').style.display='none';
+    const d=document.getElementById('details');
+    d.style.display='block';
+    d.innerHTML=`
+      <img src="${p.img}">
+      <h2>${p.name}</h2>
+      <p>High quality product with excellent reviews.</p>
+      <div class="price">₹${p.price}</div>
+      <button onclick="addToCart(${p.id})">Add to Cart</button>
+
+      <div class="settings">
+        <h3>Settings</h3>
+        <label>Theme: </label>
+        <select onchange="changeTheme(this.value)">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <br><br>
+        <label>Language: </label>
+        <select>
+          <option>English</option>
+          <option>Hindi</option>
+          <option>Spanish</option>
+        </select>
+      </div>
+      <br><button onclick="back()">⬅ Back</button>`;
+  }
+
+  function addToCart(id){
+    const p=products.find(x=>x.id===id);
+    if(p.stock>0){
+      p.stock--;
+      const item=cart.find(c=>c.id===id);
+      item?item.qty++:cart.push({...p,qty:1});
+      localStorage.setItem('cart',JSON.stringify(cart));
+      renderProducts(products);
+    }
+  }
+
+  function back(){
+    document.getElementById('details').style.display='none';
+    document.getElementById('productGrid').style.display='grid'
+  }
+
+  function searchProducts(txt){
+    renderProducts(products.filter(p=>p.name.toLowerCase().includes(txt.toLowerCase())))
+  }
+
+  function changeTheme(v){document.body.classList.toggle('dark',v==='dark')}
+
+  renderProducts(products);
+</script>
+
+</body>
+</html>
